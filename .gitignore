@@ -1,0 +1,54 @@
+# -----------------------------
+# Python
+# -----------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pkl
+*.joblib
+
+# Virtual environments
+venv/
+.env/
+.envrc/
+
+# Mac / OS files
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+
+# -----------------------------
+# Data (do NOT push)
+# -----------------------------
+data/
+
+# If you ever want to keep empty data folders:
+# !data/.gitkeep
+
+# -----------------------------
+# Model outputs
+# -----------------------------
+*.model
+*.weights
+*.pt
+*.pth
+
+# -----------------------------
+# Temporary files
+# -----------------------------
+*.log
+*.tmp
+
+# -----------------------------
+# IDE
+# -----------------------------
+.vscode/
+.idea/
+
+# -----------------------------
+# Parquet / CSV safety
+# -----------------------------
+*.parquet
+*.csv
