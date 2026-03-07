@@ -87,6 +87,7 @@ def build_one_season(season: int) -> pl.DataFrame:
         c for c in ["opponent", "is_home", "points_for", "points_against", "margin", "total_points"]
         if c in rolling.columns
     ])
+    
 
     # Add net EPA helpers if possible
     if "off_epa_last3" in rolling_join.columns and "def_epa_last3" in rolling_join.columns:
@@ -151,6 +152,22 @@ def build_one_season(season: int) -> pl.DataFrame:
         )
     )
 
+    ## add home field, bye info
+    out = out.with_columns([
+        pl.lit(1).alias("home_field_adv"),
+    ])
+
+    if "home_days_rest" in out.columns and "away_days_rest" in out.columns:
+        out = out.with_columns([
+            (pl.col("home_days_rest") - pl.col("away_days_rest")).alias("diff_days_rest"),
+        ])
+
+    if "home_is_bye_week_after" in out.columns and "away_is_bye_week_after" in out.columns:
+        out = out.with_columns([
+            (pl.col("home_is_bye_week_after").cast(pl.Int64) - pl.col("away_is_bye_week_after").cast(pl.Int64)).alias("diff_bye_week_flag"),
+        ])
+    ## end add info
+
     # Difference features for some common stats
     diff_pairs = [
         ("off_epa_last3", "diff_off_epa_last3"),
@@ -172,6 +189,29 @@ def build_one_season(season: int) -> pl.DataFrame:
         ("dl_starter_count", "diff_dl_starter_count"),
         ("lb_starter_count", "diff_lb_starter_count"),
         ("db_starter_count", "diff_db_starter_count"),
+        ("off_success_rate_last3", "diff_off_success_rate_last3"),
+        ("off_success_rate_last5", "diff_off_success_rate_last5"),
+        ("def_success_rate_allowed_last3", "diff_def_success_rate_allowed_last3"),
+        ("def_success_rate_allowed_last5", "diff_def_success_rate_allowed_last5"),
+        ("off_explosive_rate_last3", "diff_off_explosive_rate_last3"),
+        ("off_explosive_rate_last5", "diff_off_explosive_rate_last5"),
+        ("def_explosive_rate_allowed_last3", "diff_def_explosive_rate_allowed_last3"),
+        ("def_explosive_rate_allowed_last5", "diff_def_explosive_rate_allowed_last5"),
+        ("off_pass_rate_last3", "diff_off_pass_rate_last3"),
+        ("off_pass_rate_last5", "diff_off_pass_rate_last5"),
+        ("off_turnover_rate_last3", "diff_off_turnover_rate_last3"),
+        ("off_turnover_rate_last5", "diff_off_turnover_rate_last5"),
+        ("def_takeaway_rate_last3", "diff_def_takeaway_rate_last3"),
+        ("def_takeaway_rate_last5", "diff_def_takeaway_rate_last5"),
+        ("off_sack_rate_last3", "diff_off_sack_rate_last3"),
+        ("off_sack_rate_last5", "diff_off_sack_rate_last5"),
+        ("def_sack_rate_last3", "diff_def_sack_rate_last3"),
+        ("def_sack_rate_last5", "diff_def_sack_rate_last5"),
+        ("net_success_rate_last3", "diff_net_success_rate_last3"),
+        ("net_success_rate_last5", "diff_net_success_rate_last5"),
+        ("net_explosive_rate_last3", "diff_net_explosive_rate_last3"),
+        ("net_explosive_rate_last5", "diff_net_explosive_rate_last5"),
+        ("team_strength_rating", "diff_team_strength_rating"),
     ]
 
     diff_exprs = []

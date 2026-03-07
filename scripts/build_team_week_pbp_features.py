@@ -42,6 +42,7 @@ def add_missing_columns(df: pl.DataFrame) -> pl.DataFrame:
         "away_score": pl.Float64,
         "total_home_score": pl.Float64,
         "total_away_score": pl.Float64,
+        "game_date": pl.Utf8,
     }
 
     for col, dtype in defaults.items():
@@ -53,6 +54,15 @@ def add_missing_columns(df: pl.DataFrame) -> pl.DataFrame:
 
 def prepare_pbp(df: pl.DataFrame) -> pl.DataFrame:
     df = add_missing_columns(df)
+    date_source = "gameday" if "game_date" in df.columns else None
+    if date_source is not None:
+        df = df.with_columns(
+            pl.col(date_source).cast(pl.Utf8, strict=False).alias("gameday")
+        )
+    else:
+        df = df.with_columns(
+            pl.lit(None, dtype=pl.Utf8).alias("gameday")
+        )
 
     df = df.with_columns([
         pl.col("season").cast(pl.Int64, strict=False),
@@ -129,9 +139,10 @@ def build_team_game_scores(df: pl.DataFrame) -> pl.DataFrame:
     games = (
         df.select([
             "season", "week", "game_id", "home_team", "away_team",
+            "gameday",
             "final_home_score", "final_away_score"
         ])
-        .group_by(["season", "week", "game_id", "home_team", "away_team"])
+        .group_by(["season", "week", "game_id", "home_team", "away_team", "gameday"])
         .agg([
             pl.col("final_home_score").max().alias("home_score"),
             pl.col("final_away_score").max().alias("away_score"),
@@ -142,6 +153,7 @@ def build_team_game_scores(df: pl.DataFrame) -> pl.DataFrame:
         "season",
         "week",
         "game_id",
+        "gameday",
         pl.col("home_team").alias("team"),
         pl.col("away_team").alias("opponent"),
         pl.lit(1).alias("is_home"),
@@ -153,6 +165,7 @@ def build_team_game_scores(df: pl.DataFrame) -> pl.DataFrame:
         "season",
         "week",
         "game_id",
+        "gameday",
         pl.col("away_team").alias("team"),
         pl.col("home_team").alias("opponent"),
         pl.lit(0).alias("is_home"),
